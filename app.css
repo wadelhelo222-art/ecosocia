@@ -95,3 +95,12 @@ footer{margin-top:44px;padding:18px 0 28px;border-top:1px solid var(--line);colo
   .how{margin-inline:0;padding-inline:24px}
 }
 @media(prefers-reduced-motion:no-preference){main.in{animation:in .18s ease-out}@keyframes in{from{opacity:.3}}}
+
+#install{background:var(--ink);color:var(--bg);padding:8px var(--gutter)}
+#install div{display:flex;justify-content:space-between;gap:12px;max-width:1100px;margin:auto}
+#install button{min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+#install [data-go]{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+#install ol{max-width:1100px;margin:4px auto;padding-inline-start:24px}
+#install li{padding-block:4px}
+#install [data-copy]{display:block;width:100%;max-width:1100px;margin:8px auto;border:1px solid currentColor;overflow-wrap:anywhere}
+#install [hidden]{display:none}
