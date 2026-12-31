@@ -1,0 +1,28 @@
+name: iOS
+on: { push: { branches: [ios] } }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - name: Build and test in the iPhone simulator
+        run: |
+          xcodebuild -version
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "ID=$ID" >> $GITHUB_ENV
+          xcrun simctl boot $ID || true; xcrun simctl bootstatus $ID
+          xcodebuild test -scheme EcoSocia -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|warning: .*App/|Test Case|TEST|BUILD" | tail -40
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Screenshots
+        if: always()
+        run: |
+          mkdir shots
+          xcrun simctl launch --terminate-running-process $ID com.ecosocia.app; sleep 8
+          xcrun simctl io $ID screenshot shots/light.png
+          xcrun simctl terminate $ID com.ecosocia.app; sleep 2
+          xcrun simctl io $ID screenshot shots/home.png
+          cd shots && git init -q -b ios-shots && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Simulator screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-shots
